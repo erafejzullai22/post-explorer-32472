@@ -1,27 +1,34 @@
-function PostCard({ post }) {
-  return (
-      <div style={styles.card}>
-        <h3 style={{ textTransform: "capitalize" }}>
-          {post.title}
-        </h3>
+import { useEffect, useState } from "react";
 
-        <p>{post.body}</p>
+function App() {
+    const [posts, setPosts] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-        <small>
-          ID: {post.id} | User: {post.userId}
-        </small>
-      </div>
-  );
+    useEffect(() => {
+        fetch("https://jsonplaceholder.typicode.com/posts")
+            .then((res) => res.json())
+            .then((data) => {
+                setPosts(data);
+                setLoading(false);
+            });
+    }, []);
+
+    if (loading) return <h2>Loading...</h2>;
+
+    return (
+        <div>
+            <h1>Post Explorer</h1>
+
+            {posts.map((post) => (
+                <div key={post.id}>
+                    <h3>{post.title}</h3>
+                    <p>{post.body}</p>
+                    <small>ID: {post.id} | User: {post.userId}</small>
+                    <hr />
+                </div>
+            ))}
+        </div>
+    );
 }
 
-const styles = {
-  card: {
-    background: "white",
-    padding: "15px",
-    marginBottom: "15px",
-    borderRadius: "10px",
-    boxShadow: "0 3px 10px rgba(0,0,0,0.1)",
-  },
-};
-
-export default PostCard;
+export default App;
